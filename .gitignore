@@ -1,0 +1,39 @@
+# Build directory
+build/
+out/
+
+# Compiled files
+*.exe
+*.dll
+*.so
+*.o
+*.obj
+*.lib
+*.a
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Data files (generated)
+data/matrixA_*.txt
+data/matrixB_*.txt
+data/result_*.txt
+data/results.csv
+
+# IDE
+.vs/
+.vscode/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

@@ -22,6 +22,8 @@ data/matrixA_*.txt
 data/matrixB_*.txt
 data/result_*.txt
 data/results.csv
+lab_2/data/results.csv
+lab_2/data/time_plot.png
 
 # IDE
 .vs/

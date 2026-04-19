@@ -111,19 +111,20 @@ ExperimentResult processPair(int size, int threadCount) {
 int main() {
     vector<int> sizes = {200, 400, 800, 1200, 1600, 2000};
     vector<int> threadCounts = {1, 2, 4, 8};
+    int maxThreads = omp_get_max_threads();
 
     cout << "============================================================" << endl;
     cout << "  LABORATORNAYA RABOTA #2" << endl;
     cout << "  Matrix Multiplication (OpenMP)" << endl;
     cout << "============================================================" << endl << endl;
-    cout << "OpenMP max threads: " << omp_get_max_threads() << endl;
+    cout << "OpenMP max threads: " << maxThreads << endl;
     cout << "Processors: " << omp_get_num_procs() << endl << endl;
 
     vector<ExperimentResult> results;
 
     for (int size : sizes) {
         for (int threads : threadCounts) {
-            if (threads > omp_get_max_threads()) {
+            if (threads > maxThreads) {
                 continue;
             }
 
@@ -164,6 +165,19 @@ int main() {
              << res.threads << ","
              << fixed << setprecision(3) << res.time_ms << ","
              << res.operations << endl;
+    }
+
+    ofstream csv("data/results.csv");
+    if (csv.is_open()) {
+        csv << "Size,Threads,Time_ms,Operations" << endl;
+        for (const auto& res : results) {
+            csv << res.size << ","
+                << res.threads << ","
+                << fixed << setprecision(3) << res.time_ms << ","
+                << res.operations << endl;
+        }
+        csv.close();
+        cout << endl << "CSV saved to data/results.csv" << endl;
     }
 
     cout << endl;

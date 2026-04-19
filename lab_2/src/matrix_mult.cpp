@@ -5,17 +5,17 @@
 #include <iomanip>
 #include <string>
 #include <sstream>
+#include <omp.h>
 
 using namespace std;
 
-// Чтение матрицы из файла
 vector<vector<double>> readMatrix(const string& filename, int& n) {
     ifstream file(filename);
     if (!file.is_open()) {
-        cerr << "Ошибка открытия файла: " << filename << endl;
+        cerr << "Error opening file: " << filename << endl;
         exit(1);
     }
-    
+
     file >> n;
     vector<vector<double>> matrix(n, vector<double>(n));
     for (int i = 0; i < n; ++i) {
@@ -27,15 +27,14 @@ vector<vector<double>> readMatrix(const string& filename, int& n) {
     return matrix;
 }
 
-// Запись матрицы в файл
 void writeMatrix(const string& filename, const vector<vector<double>>& matrix) {
     ofstream file(filename);
     if (!file.is_open()) {
-        cerr << "Ошибка открытия файла для записи: " << filename << endl;
+        cerr << "Error opening output file: " << filename << endl;
         exit(1);
     }
-    
-    int n = matrix.size();
+
+    int n = static_cast<int>(matrix.size());
     file << n << endl;
     file << fixed << setprecision(6);
     for (int i = 0; i < n; ++i) {
@@ -47,12 +46,15 @@ void writeMatrix(const string& filename, const vector<vector<double>>& matrix) {
     file.close();
 }
 
-// Последовательное умножение матриц (O(n^3))
-vector<vector<double>> multiplyMatrices(const vector<vector<double>>& A, 
-                                        const vector<vector<double>>& B) {
-    int n = A.size();
+vector<vector<double>> multiplyMatrices(const vector<vector<double>>& A,
+                                        const vector<vector<double>>& B,
+                                        int threadCount) {
+    int n = static_cast<int>(A.size());
     vector<vector<double>> C(n, vector<double>(n, 0.0));
-    
+
+    omp_set_num_threads(threadCount);
+
+#pragma omp parallel for
     for (int i = 0; i < n; ++i) {
         for (int j = 0; j < n; ++j) {
             for (int k = 0; k < n; ++k) {
@@ -60,21 +62,21 @@ vector<vector<double>> multiplyMatrices(const vector<vector<double>>& A,
             }
         }
     }
-    
+
     return C;
 }
 
-// Структура результата
 struct ExperimentResult {
     int size;
+    int threads;
     double time_ms;
     long long operations;
 };
 
-// Обработка одной пары матриц
-ExperimentResult processPair(int size) {
+ExperimentResult processPair(int size, int threadCount) {
     ExperimentResult result;
     result.size = size;
+    result.threads = threadCount;
     result.operations = (long long)size * size * size;
 
     stringstream ssA, ssB;
@@ -86,21 +88,19 @@ ExperimentResult processPair(int size) {
     vector<vector<double>> B = readMatrix(ssB.str(), m);
 
     if (n != m) {
-        cerr << "Ошибка: матрицы должны быть одинакового размера!" << endl;
+        cerr << "Error: matrices must have the same size!" << endl;
         exit(1);
     }
 
-    // Умножение с замером времени
     auto start = chrono::high_resolution_clock::now();
 
-    vector<vector<double>> C = multiplyMatrices(A, B);
+    vector<vector<double>> C = multiplyMatrices(A, B, threadCount);
 
     auto end = chrono::high_resolution_clock::now();
     chrono::duration<double, milli> elapsed = end - start;
 
     result.time_ms = elapsed.count();
 
-    // Запись результата
     stringstream ssR;
     ssR << "data/result_" << size << ".txt";
     writeMatrix(ssR.str(), C);
@@ -109,51 +109,61 @@ ExperimentResult processPair(int size) {
 }
 
 int main() {
-    // Размеры матриц для обработки
     vector<int> sizes = {200, 400, 800, 1200, 1600, 2000};
+    vector<int> threadCounts = {1, 2, 4, 8};
 
     cout << "============================================================" << endl;
-    cout << "  LABORATORNAYA RABOTA #1" << endl;
-    cout << "  Matrix Multiplication (Sequential)" << endl;
+    cout << "  LABORATORNAYA RABOTA #2" << endl;
+    cout << "  Matrix Multiplication (OpenMP)" << endl;
     cout << "============================================================" << endl << endl;
+    cout << "OpenMP max threads: " << omp_get_max_threads() << endl;
+    cout << "Processors: " << omp_get_num_procs() << endl << endl;
 
     vector<ExperimentResult> results;
 
-    // Обработка всех размеров
     for (int size : sizes) {
-        cout << "Processing " << size << "x" << size << "... ";
-        cout.flush();
+        for (int threads : threadCounts) {
+            if (threads > omp_get_max_threads()) {
+                continue;
+            }
 
-        ExperimentResult res = processPair(size);
-        results.push_back(res);
+            cout << "Processing " << size << "x" << size
+                 << " with " << threads << " threads... ";
+            cout.flush();
 
-        cout << fixed << setprecision(3) << res.time_ms << " ms" << endl;
+            ExperimentResult res = processPair(size, threads);
+            results.push_back(res);
+
+            cout << fixed << setprecision(3) << res.time_ms << " ms" << endl;
+        }
     }
 
-    // Вывод итоговой таблицы
     cout << endl;
     cout << "============================================================" << endl;
     cout << "  EXPERIMENT RESULTS" << endl;
     cout << "============================================================" << endl;
     cout << endl;
-    cout << "+------------+----------------+---------------------+" << endl;
-    cout << "| Size (n)   | Time (ms)      | Operations (n^3)    |" << endl;
-    cout << "+------------+----------------+---------------------+" << endl;
+    cout << "+------------+----------+----------------+---------------------+" << endl;
+    cout << "| Size (n)   | Threads  | Time (ms)      | Operations (n^3)    |" << endl;
+    cout << "+------------+----------+----------------+---------------------+" << endl;
 
     for (const auto& res : results) {
-        cout << "| " << setw(10) << res.size 
+        cout << "| " << setw(10) << res.size
+             << " | " << setw(8) << res.threads
              << " | " << setw(14) << fixed << setprecision(3) << res.time_ms
              << " | " << setw(19) << res.operations << " |" << endl;
     }
 
-    cout << "+------------+----------------+---------------------+" << endl;
+    cout << "+------------+----------+----------------+---------------------+" << endl;
     cout << endl;
 
-    // Вывод данных для таблицы (CSV формат)
     cout << "Data for table (CSV):" << endl;
-    cout << "Size,Time_ms,Operations" << endl;
+    cout << "Size,Threads,Time_ms,Operations" << endl;
     for (const auto& res : results) {
-        cout << res.size << "," << fixed << setprecision(3) << res.time_ms << "," << res.operations << endl;
+        cout << res.size << ","
+             << res.threads << ","
+             << fixed << setprecision(3) << res.time_ms << ","
+             << res.operations << endl;
     }
 
     cout << endl;

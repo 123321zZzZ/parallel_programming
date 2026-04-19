@@ -1,27 +1,28 @@
 cmake_minimum_required(VERSION 3.10)
-project(MatrixMultiplication)
+project(MatrixMultiplicationOpenMP)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# Основная программа
-add_executable(matrix_mult src/matrix_mult.cpp)
+find_package(OpenMP REQUIRED)
 
-# Установить рабочую директорию в корень проекта при запуске через ctest
+add_executable(matrix_mult src/matrix_mult.cpp)
+target_link_libraries(matrix_mult PRIVATE OpenMP::OpenMP_CXX)
+
 set_target_properties(matrix_mult PROPERTIES
     VS_DEBUGGER_WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
 )
 
-# Оптимизация для релизной сборки
 if(CMAKE_BUILD_TYPE STREQUAL "Release")
     if(MSVC)
-        target_compile_options(matrix_mult PRIVATE /O2)
+        target_compile_options(matrix_mult PRIVATE /O2 /EHsc)
     else()
         target_compile_options(matrix_mult PRIVATE -O3)
     endif()
+elseif(MSVC)
+    target_compile_options(matrix_mult PRIVATE /EHsc)
 endif()
 
-# Добавляем тест для запуска программы
 enable_testing()
-add_test(NAME RunMatrixMult 
+add_test(NAME RunMatrixMultOpenMP
          COMMAND ${CMAKE_COMMAND} -E chdir ${CMAKE_SOURCE_DIR} $<TARGET_FILE:matrix_mult>)

@@ -1,8 +1,8 @@
 @echo off
 chcp 65001 >nul
 echo ============================================================
-echo   Build and Run Lab Work #1
-echo   Matrix Multiplication
+echo   Build and Run Lab Work #2
+echo   Matrix Multiplication OpenMP
 echo ============================================================
 echo.
 

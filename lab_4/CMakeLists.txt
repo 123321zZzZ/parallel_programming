@@ -1,27 +1,34 @@
-cmake_minimum_required(VERSION 3.10)
-project(MatrixMultiplication)
+cmake_minimum_required(VERSION 3.18)
+project(MatrixMultiplicationCUDA LANGUAGES CXX CUDA)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CUDA_STANDARD 17)
+set(CMAKE_CUDA_STANDARD_REQUIRED ON)
 
-# Основная программа
-add_executable(matrix_mult src/matrix_mult.cpp)
+find_package(CUDAToolkit REQUIRED)
 
-# Установить рабочую директорию в корень проекта при запуске через ctest
+add_executable(matrix_mult src/matrix_mult.cu)
+target_link_libraries(matrix_mult PRIVATE CUDA::cudart)
+
 set_target_properties(matrix_mult PROPERTIES
     VS_DEBUGGER_WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}"
+    CUDA_SEPARABLE_COMPILATION ON
 )
 
-# Оптимизация для релизной сборки
 if(CMAKE_BUILD_TYPE STREQUAL "Release")
     if(MSVC)
-        target_compile_options(matrix_mult PRIVATE /O2)
+        target_compile_options(matrix_mult PRIVATE
+            $<$<COMPILE_LANGUAGE:CXX>:/O2 /EHsc>
+            $<$<COMPILE_LANGUAGE:CUDA>:-O3>
+        )
     else()
         target_compile_options(matrix_mult PRIVATE -O3)
     endif()
+elseif(MSVC)
+    target_compile_options(matrix_mult PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/EHsc>)
 endif()
 
-# Добавляем тест для запуска программы
 enable_testing()
-add_test(NAME RunMatrixMult 
+add_test(NAME RunMatrixMultCUDA
          COMMAND ${CMAKE_COMMAND} -E chdir ${CMAKE_SOURCE_DIR} $<TARGET_FILE:matrix_mult>)

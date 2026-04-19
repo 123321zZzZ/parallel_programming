@@ -1,14 +1,15 @@
 @echo off
 chcp 65001 >nul
 echo ============================================================
-echo   Build and Run Lab Work #1
-echo   Matrix Multiplication
+echo   Build and Run Lab Work #4
+echo   Matrix Multiplication CUDA
 echo ============================================================
 echo.
 
 cd /d %~dp0
 
 echo [1/3] Build project...
+if exist build\CMakeCache.txt rmdir /s /q build
 if not exist build mkdir build
 cd build
 cmake .. -DCMAKE_BUILD_TYPE=Release
@@ -29,7 +30,7 @@ cd ..
 echo Build completed!
 echo.
 
-echo [2/3] Run program...
+echo [2/3] Run CUDA experiments...
 echo.
 build\Release\matrix_mult.exe
 if errorlevel 1 (

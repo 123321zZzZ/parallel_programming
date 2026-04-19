@@ -22,6 +22,7 @@ data/matrixA_*.txt
 data/matrixB_*.txt
 data/result_*.txt
 data/results.csv
+lab_3/data/results.csv
 
 # IDE
 .vs/

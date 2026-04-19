@@ -1,8 +1,8 @@
 @echo off
 chcp 65001 >nul
 echo ============================================================
-echo   Build and Run Lab Work #1
-echo   Matrix Multiplication
+echo   Build and Run Lab Work #3
+echo   Matrix Multiplication MPI
 echo ============================================================
 echo.
 
@@ -29,15 +29,26 @@ cd ..
 echo Build completed!
 echo.
 
-echo [2/3] Run program...
+echo [2/3] Run MPI experiments...
 echo.
-build\Release\matrix_mult.exe
-if errorlevel 1 (
-    echo ERROR: Program failed!
-    pause
-    exit /b 1
+set MPIEXEC=mpiexec
+if exist "C:\Program Files\Microsoft MPI\Bin\mpiexec.exe" set MPIEXEC=C:\Program Files\Microsoft MPI\Bin\mpiexec.exe
+
+if exist data\results.csv del data\results.csv
+echo Size,Processes,Time_ms,Operations>data\results.csv
+
+for %%P in (1 2 4 8) do (
+    echo ------------------------------------------------------------
+    echo MPI processes: %%P
+    echo ------------------------------------------------------------
+    "%MPIEXEC%" -n %%P build\Release\matrix_mult.exe
+    if errorlevel 1 (
+        echo ERROR: MPI run failed for %%P processes!
+        pause
+        exit /b 1
+    )
+    echo.
 )
-echo.
 
 echo [3/3] Verification...
 echo.

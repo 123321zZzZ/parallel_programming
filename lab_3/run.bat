@@ -8,7 +8,7 @@ echo.
 
 cd /d %~dp0
 
-echo [1/3] Build project...
+echo [1/4] Build project...
 if not exist build mkdir build
 cd build
 cmake .. -DCMAKE_BUILD_TYPE=Release
@@ -29,7 +29,7 @@ cd ..
 echo Build completed!
 echo.
 
-echo [2/3] Run MPI experiments...
+echo [2/4] Run MPI experiments...
 echo.
 set MPIEXEC=mpiexec
 if exist "C:\Program Files\Microsoft MPI\Bin\mpiexec.exe" set MPIEXEC=C:\Program Files\Microsoft MPI\Bin\mpiexec.exe
@@ -50,11 +50,19 @@ for %%P in (1 2 4 8) do (
     echo.
 )
 
-echo [3/3] Verification...
+echo [3/4] Verification...
 echo.
 python verify.py
 if errorlevel 1 (
     echo WARNING: Verification failed!
+)
+echo.
+
+echo [4/4] Plot results...
+echo.
+python plot_results.py
+if errorlevel 1 (
+    echo WARNING: Plot generation failed! Install matplotlib: pip install matplotlib
 )
 echo.
 

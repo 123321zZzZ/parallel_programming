@@ -52,6 +52,7 @@ for %%P in (1 2 4 8) do (
 
 echo [3/4] Verification...
 echo.
+set PYTHONIOENCODING=utf-8
 python verify.py
 if errorlevel 1 (
     echo WARNING: Verification failed!

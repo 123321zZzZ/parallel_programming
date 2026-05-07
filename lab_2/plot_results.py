@@ -36,9 +36,11 @@ def main():
         times = [point[1] for point in points]
         plt.plot(sizes, times, marker="o", linewidth=2, label=f"{threads} поток(а)")
 
-    plt.title("Зависимость времени выполнения от размера матрицы и количества потоков",
-              fontsize=16,
-              fontweight="bold")
+    plt.title(
+        "Зависимость времени выполнения от размера матрицы и количества потоков",
+        fontsize=16,
+        fontweight="bold",
+    )
     plt.xlabel("Размер матрицы (N)", fontsize=14, fontweight="bold")
     plt.ylabel("Время (сек)", fontsize=14, fontweight="bold")
     plt.grid(True, linestyle="--", alpha=0.35)
